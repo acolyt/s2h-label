@@ -843,10 +843,6 @@
     el.setupStartField.hidden = false;
     if(existing){
       el.setupExistingHint.textContent = "ล็อต " + name + " มีอยู่แล้ว (" + existing.items.length + " รายการ เลขล่าสุด " + name + existing.nextNumberStr + ") จะไปต่อจากเลขนี้ หรือพิมพ์เลขที่ต้องการเริ่มใหม่ก็ได้";
-      if(!state.setupStart){
-        state.setupStart = existing.nextNumberStr;
-        el.startNumberInput.value = state.setupStart;
-      }
       el.startBtn.textContent = "ไปต่อ";
       var ok = name.length > 0 && /^[0-9]+$/.test(state.setupStart || "");
       el.startBtn.disabled = !ok;
@@ -1045,8 +1041,9 @@
   el.lotNameInput.addEventListener("input", function(){
     state.setupLot = filterLotName(el.lotNameInput.value);
     el.lotNameInput.value = state.setupLot;
-    state.setupStart = "";
-    el.startNumberInput.value = "";
+    var existingLot = state.lots[state.setupLot];
+    state.setupStart = existingLot ? existingLot.nextNumberStr : "";
+    el.startNumberInput.value = state.setupStart;
     updateStartBtn(); saveState();
   });
   el.startNumberInput.addEventListener("input", function(){
