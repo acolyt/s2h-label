@@ -840,13 +840,17 @@
     var name = (state.setupLot || "").trim();
     var existing = name ? state.lots[name] : null;
     el.setupExistingHint.hidden = !existing;
+    el.setupStartField.hidden = false;
     if(existing){
-      el.setupExistingHint.textContent = "ล็อต " + name + " มีอยู่แล้ว (" + existing.items.length + " รายการ เลขล่าสุด " + name + existing.nextNumberStr + ") กด “ไปต่อ” เพื่อทำต่อจากเดิม";
-      el.setupStartField.hidden = true;
+      el.setupExistingHint.textContent = "ล็อต " + name + " มีอยู่แล้ว (" + existing.items.length + " รายการ เลขล่าสุด " + name + existing.nextNumberStr + ") จะไปต่อจากเลขนี้ หรือพิมพ์เลขที่ต้องการเริ่มใหม่ก็ได้";
+      if(!state.setupStart){
+        state.setupStart = existing.nextNumberStr;
+        el.startNumberInput.value = state.setupStart;
+      }
       el.startBtn.textContent = "ไปต่อ";
-      el.startBtn.disabled = !name;
+      var ok = name.length > 0 && /^[0-9]+$/.test(state.setupStart || "");
+      el.startBtn.disabled = !ok;
     } else {
-      el.setupStartField.hidden = false;
       el.startBtn.textContent = "เริ่มบันทึก";
       var ok = name.length > 0 && /^[0-9]+$/.test(state.setupStart || "");
       el.startBtn.disabled = !ok;
@@ -1041,6 +1045,8 @@
   el.lotNameInput.addEventListener("input", function(){
     state.setupLot = filterLotName(el.lotNameInput.value);
     el.lotNameInput.value = state.setupLot;
+    state.setupStart = "";
+    el.startNumberInput.value = "";
     updateStartBtn(); saveState();
   });
   el.startNumberInput.addEventListener("input", function(){
@@ -1048,19 +1054,40 @@
     el.startNumberInput.value = state.setupStart;
     updateStartBtn(); saveState();
   });
-  el.startBtn.addEventListener("click", function(){
-    var name = state.setupLot;
-    if(!name) return;
-    if(!state.lots[name]){
-      if(!/^[0-9]+$/.test(state.setupStart || "")) return;
-      state.lots[name] = { nextNumberStr: state.setupStart, items: [], updatedAt: new Date().toISOString(), mode: state.setupMode };
-    }
+  function enterLotEntry(name){
     state.activeLot = name;
     state.draft = { chest:"", chest2:"", length:"", price:"", priceDigits:3, headText:"", detailText:"", editingId:null };
     state.headEditorOpen = false; state.detailEditorOpen = false; state.savedListOpen = false;
     state.screen = "entry";
     saveState(); render();
     el.chestInput.focus();
+  }
+  el.startBtn.addEventListener("click", function(){
+    var name = state.setupLot;
+    if(!name) return;
+    if(!/^[0-9]+$/.test(state.setupStart || "")) return;
+    var existing = state.lots[name];
+    if(!existing){
+      state.lots[name] = { nextNumberStr: state.setupStart, items: [], updatedAt: new Date().toISOString(), mode: state.setupMode };
+      enterLotEntry(name);
+      return;
+    }
+    var candidateNo = name + state.setupStart;
+    var dup = existing.items.some(function(it){ return it.no === candidateNo; });
+    if(dup){
+      confirmModal(
+        "เลขป้ายซ้ำกับที่เคยใช้แล้ว",
+        "เลข " + candidateNo + " เคยถูกใช้ไปแล้วในล็อตนี้ ถ้ายืนยันจะเริ่มที่เลขนี้ต่อไป อาจได้ป้ายเลขซ้ำกับของเดิม ยืนยันจะใช้เลขนี้หรือไม่?",
+        "ใช้เลขนี้ต่อ"
+      ).then(function(ok){
+        if(!ok) return;
+        existing.nextNumberStr = state.setupStart;
+        enterLotEntry(name);
+      });
+      return;
+    }
+    existing.nextNumberStr = state.setupStart;
+    enterLotEntry(name);
   });
   el.viewHistoryBtn.addEventListener("click", function(){
     state.screen = "history"; saveState(); render();
