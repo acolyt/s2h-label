@@ -30,8 +30,8 @@
   }
   h1{ font-family:'Chakra Petch', sans-serif; font-weight:700; font-size:24px; margin:6px 0 0; }
   .tiles{
-    display:flex; gap:14px; width:100%; max-width:640px;
-    flex-direction:row;
+    display:grid; gap:14px; width:100%; max-width:640px;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
   }
   @media (max-width:480px){ .tiles{ gap:10px; } }
   .tile{
@@ -68,6 +68,11 @@
       <span class="icon" aria-hidden="true">📷</span>
       <span class="name">ป้ายไซส์ SWEATER2HAND</span>
       <span class="desc">ใส่ป้ายข้อมูลลงบนรูปเสื้อหลายตัวพร้อมกัน</span>
+    </a>
+    <a class="tile b" href="shoot.html">
+      <span class="icon" aria-hidden="true">📸</span>
+      <span class="name">ถ่ายรูปสินค้า</span>
+      <span class="desc">ถ่ายรูปเต็ม + วงกลมดีเทล รวมเป็นรูปเดียว</span>
     </a>
   </div>
   <p class="foot">กรอกข้อมูลในตัวรันป้ายไซส์เสร็จแล้ว กด &ldquo;ส่งไปวางที่หน้าใส่รูป&rdquo; ได้เลยที่หน้าผลลัพธ์</p>
